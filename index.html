@@ -106,6 +106,46 @@
     </div>
   </div>
 
+  <!-- Edit Word Modal -->
+  <div id="edit-word-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 border border-amber-100 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-stone-800">編輯字詞</h3>
+        <button id="edit-modal-close-btn" type="button" class="w-8 h-8 rounded-full text-stone-400 hover:bg-stone-100 flex items-center justify-center text-lg font-bold cursor-pointer">×</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label for="edit-word-text" class="block text-xs font-semibold text-stone-600 mb-1">字詞內容</label>
+          <input id="edit-word-text" type="text" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 bg-stone-50 text-sm font-bold focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400" />
+        </div>
+        <div>
+          <label for="edit-word-cat" class="block text-xs font-semibold text-stone-600 mb-1">分類</label>
+          <select id="edit-word-cat" class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+            <option value="人物稱謂">人物稱謂</option>
+            <option value="動物昆蟲">動物昆蟲</option>
+            <option value="自然天氣">自然天氣</option>
+            <option value="食物水果">食物水果</option>
+            <option value="日常物件">日常物件</option>
+            <option value="動作形容">動作形容</option>
+            <option value="數字顏色">數字顏色</option>
+            <option value="其他">其他</option>
+          </select>
+        </div>
+        <div>
+          <label for="edit-word-mastery" class="block text-xs font-semibold text-stone-600 mb-1">熟悉程度</label>
+          <select id="edit-word-mastery" class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+            <option value="mastered">已熟讀</option>
+            <option value="learning">練習中</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="edit-modal-cancel-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-stone-600 bg-stone-100 hover:bg-stone-200 transition cursor-pointer">取消</button>
+        <button id="edit-modal-save-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-amber-500 hover:bg-amber-600 transition cursor-pointer">儲存修改</button>
+      </div>
+    </div>
+  </div>
+
   <!-- AI API Key Settings Modal -->
   <div id="ai-key-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-xs p-4">
     <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 border border-amber-100 space-y-4">
@@ -262,6 +302,7 @@
           <div class="sm:col-span-3">
             <label for="category-select" class="block text-xs font-semibold text-stone-600 mb-1">分類</label>
             <select id="category-select" class="w-full px-3 py-2.5 rounded-xl border border-stone-200 bg-stone-50/50 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+              <option value="AUTO" selected>自動識別分類（批量推薦）</option>
               <option value="人物稱謂">人物稱謂</option>
               <option value="動物昆蟲">動物昆蟲</option>
               <option value="自然天氣">自然天氣</option>
@@ -328,7 +369,7 @@
           </div>
         </div>
 
-        <p class="text-xs text-stone-500 mb-3">提示：點擊字詞卡片可切換「已熟讀 / 練習中」狀態；點擊右上角「×」可移除。</p>
+        <p class="text-xs text-stone-500 mb-3">提示：點擊字詞卡片可切換「已熟讀 / 練習中」狀態；按「✏️」可修改字詞同分類，按「×」可移除。</p>
 
         <div id="word-list-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5"></div>
 
@@ -931,8 +972,11 @@
         card.dataset.wordId = w.id;
 
         card.innerHTML = `
-          <button type="button" data-delete-id="${w.id}" aria-label="刪除 ${escapeHtml(w.text)}" class="delete-word-btn absolute top-1.5 right-1.5 w-6 h-6 rounded-full text-stone-400 hover:text-rose-600 hover:bg-rose-100 flex items-center justify-center text-sm font-bold transition">×</button>
-          <div class="text-xl font-extrabold text-stone-800 pr-5 truncate">${escapeHtml(w.text)}</div>
+          <div class="absolute top-1.5 right-1.5 flex items-center gap-0.5">
+            <button type="button" data-edit-id="${w.id}" aria-label="編輯 ${escapeHtml(w.text)}" class="edit-word-btn w-6 h-6 rounded-full text-stone-400 hover:text-amber-700 hover:bg-amber-100 flex items-center justify-center text-xs transition" title="編輯字詞或分類">✏️</button>
+            <button type="button" data-delete-id="${w.id}" aria-label="刪除 ${escapeHtml(w.text)}" class="delete-word-btn w-6 h-6 rounded-full text-stone-400 hover:text-rose-600 hover:bg-rose-100 flex items-center justify-center text-sm font-bold transition" title="移除">×</button>
+          </div>
+          <div class="text-xl font-extrabold text-stone-800 pr-12 truncate">${escapeHtml(w.text)}</div>
           <div class="mt-2 flex items-center justify-between gap-1">
             <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-white/90 text-stone-600 border border-stone-200/60 truncate">${escapeHtml(w.category)}</span>
             <span class="text-[11px] font-bold ${isMastered ? 'text-emerald-700' : 'text-amber-700'} whitespace-nowrap">${isMastered ? '已熟讀' : '練習中'}</span>
@@ -1957,6 +2001,17 @@
     }
 
     // ====== ACTIONS ======
+    function guessCategory(text) {
+      if (/爸爸|媽媽|爸|媽|我|你|他|她|哥|姐|弟|妹|婆|公|爺|嫲|叔|姨|伯|姑|舅|寶寶|朋友|老師|同學/.test(text)) return '人物稱謂';
+      if (/貓|狗|魚|鳥|兔|鴨|熊|羊|牛|龜|豬|馬|雞|猴|象|獅|虎|蛙|蝶|蜂|蟻|龍|鵝|鼠|蟲|蛇|鹿/.test(text)) return '動物昆蟲';
+      if (/日|月|星|雲|雨|雪|風|雷|電|虹|水|火|山|海|河|湖|花|樹|草|葉|天|地|石|沙|土|春|夏|秋|冬|早|晚/.test(text)) return '自然天氣';
+      if (/蘋果|香蕉|橙|西瓜|葡萄|梨|桃|莓|芒|果|飯|麵|包|餅|蛋糕|糖|雪糕|奶|茶|汁|蛋|菜|肉|湯|豆|瓜/.test(text)) return '食物水果';
+      if (/車|船|飛機|巴士|地鐵|火車|的士|單車|球|書|筆|紙|杯|碗|匙|筷|床|門|窗|屋|家|燈|鐘|傘|帽|鞋|衫|襪|手|腳|眼|耳|口|鼻|頭|牙|鏡|玩具|積木/.test(text)) return '日常物件';
+      if (/一|二|三|四|五|六|七|八|九|十|百|零|兩|紅|藍|黃|綠|紫|黑|白|粉|金|銀/.test(text)) return '數字顏色';
+      if (/吃|食|喝|飲|跑|跳|走|行|飛|游|笑|哭|喊|睡|瞓|看|睇|聽|講|說|唱|畫|寫|讀|玩|抱|錫|愛|拍|洗|刷|開|關|大|小|高|矮|長|短|快|慢|好|壞|香|甜|酸|苦|辣|熱|冷|暖|凍|開心|快樂|靚|美|乖/.test(text)) return '動作形容';
+      return '其他';
+    }
+
     function addWordsFromInput(rawInput, category, mastery) {
       const tokens = rawInput
         .split(/[\s,，、;；]+/)
@@ -1972,10 +2027,11 @@
       tokens.forEach(text => {
         const exists = state.words.some(w => w.text === text);
         if (!exists) {
+          const finalCat = category === 'AUTO' ? guessCategory(text) : category;
           state.words.unshift({
             id: 'w_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
             text,
-            category,
+            category: finalCat,
             mastery,
             addedAt: Date.now()
           });
@@ -2137,8 +2193,54 @@
       document.getElementById('filter-category-select').addEventListener('change', renderWordList);
       document.getElementById('filter-mastery-select').addEventListener('change', renderWordList);
 
-      // Word grid delegation (toggle mastery or delete)
+      let editingWordId = null;
+      function openEditWordModal(wordItem) {
+        editingWordId = wordItem.id;
+        document.getElementById('edit-word-text').value = wordItem.text;
+        document.getElementById('edit-word-cat').value = wordItem.category;
+        document.getElementById('edit-word-mastery').value = wordItem.mastery;
+        const m = document.getElementById('edit-word-modal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+      function closeEditWordModal() {
+        editingWordId = null;
+        const m = document.getElementById('edit-word-modal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+      document.getElementById('edit-modal-close-btn').addEventListener('click', closeEditWordModal);
+      document.getElementById('edit-modal-cancel-btn').addEventListener('click', closeEditWordModal);
+      document.getElementById('edit-modal-save-btn').addEventListener('click', () => {
+        if (!editingWordId) return;
+        const newText = document.getElementById('edit-word-text').value.trim();
+        if (!newText) {
+          showToast('字詞內容唔可以空白', 'warning');
+          return;
+        }
+        const item = state.words.find(w => w.id === editingWordId);
+        if (item) {
+          item.text = newText;
+          item.category = document.getElementById('edit-word-cat').value;
+          item.mastery = document.getElementById('edit-word-mastery').value;
+          saveState();
+          refreshAllViews();
+          showToast(`已更新「${item.text}」（${item.category}）`, 'success');
+        }
+        closeEditWordModal();
+      });
+
+      // Word grid delegation (edit, delete, or toggle mastery)
       document.getElementById('word-list-grid').addEventListener('click', (e) => {
+        const editBtn = e.target.closest('.edit-word-btn');
+        if (editBtn) {
+          e.stopPropagation();
+          const id = editBtn.dataset.editId;
+          const target = state.words.find(w => w.id === id);
+          if (target) openEditWordModal(target);
+          return;
+        }
+
         const delBtn = e.target.closest('.delete-word-btn');
         if (delBtn) {
           e.stopPropagation();
