@@ -187,6 +187,55 @@
     </div>
   </div>
 
+  <!-- Export AI Prompt & Word List PDF Modal -->
+  <div id="export-ai-prompt-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full p-6 border border-amber-100 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-stone-800 flex items-center gap-2">
+          <i data-lucide="file-text" class="w-5 h-5 text-amber-500"></i>
+          <span>匯出字詞名單 / AI 繪本指令</span>
+        </h3>
+        <button id="export-ai-close-btn" type="button" class="w-8 h-8 rounded-full text-stone-400 hover:bg-stone-100 flex items-center justify-center text-lg font-bold cursor-pointer">×</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="export-ai-scope" class="block text-xs font-semibold text-stone-600 mb-1">匯出字詞範圍</label>
+          <select id="export-ai-scope" class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+            <option value="ALL">全部已記錄字詞</option>
+            <option value="MASTERED">只匯出「已熟讀」</option>
+            <option value="LEARNING">只匯出「練習中」</option>
+            <option value="PINNED">只匯出已揀選字詞</option>
+          </select>
+        </div>
+        <div>
+          <label for="export-ai-style" class="block text-xs font-semibold text-stone-600 mb-1">想要 AI 寫咩風格</label>
+          <select id="export-ai-style" class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+            <option value="qingtian">《我自己會讀》重複句式＋配圖描述</option>
+            <option value="short">圖文小短篇繪本（每頁一段）</option>
+            <option value="listonly">純字詞分類清單（不含指令）</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label for="export-ai-textarea" class="block text-xs font-semibold text-stone-600 mb-1">可以直接複製貼去 Gemini / AI 生成專屬圖書：</label>
+        <textarea id="export-ai-textarea" rows="8" readonly class="w-full p-3 rounded-xl border border-stone-200 bg-stone-50 text-xs sm:text-sm text-stone-800 leading-relaxed focus:outline-none"></textarea>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <button id="export-ai-pdf-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-200 transition cursor-pointer flex items-center gap-1.5">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          <span>匯出字詞清單 PDF</span>
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="export-ai-txt-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-stone-100 hover:bg-stone-200 text-stone-700 transition cursor-pointer">下載 .txt</button>
+          <button id="export-ai-copy-btn" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500 hover:bg-amber-600 text-white transition cursor-pointer">📋 一鍵複製指令</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Top Header -->
   <header class="bg-gradient-to-r from-amber-50 via-orange-50 to-yellow-50 border-b border-amber-200/70">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -379,10 +428,16 @@
         </div>
 
         <div class="mt-5 pt-4 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2">
-          <button id="go-to-story-cta" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white text-sm font-semibold shadow-xs transition flex items-center gap-1.5 cursor-pointer">
-            <i data-lucide="sparkles" class="w-4 h-4"></i>
-            <span>用呢啲字詞去生成小故事</span>
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="go-to-story-cta" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white text-sm font-semibold shadow-xs transition flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              <span>用呢啲字詞去生成小故事</span>
+            </button>
+            <button id="open-export-ai-btn" type="button" class="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="file-text" class="w-4 h-4"></i>
+              <span>匯出 AI 指令 / 字詞 PDF</span>
+            </button>
+          </div>
           <div class="flex flex-wrap items-center gap-2">
             <button id="export-backup-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition cursor-pointer flex items-center gap-1">
               <i data-lucide="download" class="w-3.5 h-3.5"></i>
@@ -2855,6 +2910,143 @@
       });
 
       updateAiStatusDot();
+
+      // ====== EXPORT AI PROMPT & WORD LIST PDF ======
+      function getWordsForExportScope(scope) {
+        if (scope === 'MASTERED') return state.words.filter(w => w.mastery === 'mastered');
+        if (scope === 'LEARNING') return state.words.filter(w => w.mastery === 'learning');
+        if (scope === 'PINNED') {
+          const picked = state.words.filter(w => state.pinnedWordIds.includes(w.id));
+          return picked.length > 0 ? picked : state.words;
+        }
+        return state.words;
+      }
+
+      function buildAiPromptText() {
+        const scope = document.getElementById('export-ai-scope').value;
+        const style = document.getElementById('export-ai-style').value;
+        const words = getWordsForExportScope(scope);
+        const childName = state.childName.trim() || '小寶';
+
+        const masteredList = words.filter(w => w.mastery === 'mastered').map(w => w.text);
+        const learningList = words.filter(w => w.mastery === 'learning').map(w => w.text);
+        const uniqueChars = getUniqueChineseChars(words);
+
+        if (style === 'listonly') {
+          const byCat = CATEGORIES.map(cat => {
+            const items = words.filter(w => w.category === cat).map(w => w.text);
+            return items.length > 0 ? `【${cat}】${items.join('、')}` : null;
+          }).filter(Boolean).join('\n');
+          return `${childName}（3歲）中文識字清單（共 ${words.length} 個詞語 / ${uniqueChars.length} 個獨立中文字）：\n\n${byCat || '暫未有字詞'}`;
+        }
+
+        const styleInstruction = style === 'qingtian'
+          ? `請模仿香港青田《我自己會讀》系列風格，寫一個 5 頁分頁圖畫故事書：
+- 每頁只有 1 至 2 句超簡單短句（每頁約 8–18 字），並使用「重複句式」循序漸進。
+- 優先大量使用上面「已熟讀」同「練習中」嘅字詞，每頁最多只額外加入 1 至 2 個簡單新字（並用括號標註新字）。
+- 語氣要貼近香港親子日常中文，自然通順。
+- 每一頁請同時附上「插畫畫面描述」同繪圖 Prompt（可愛半寫實水彩兒童繪本風），方便我直接叫 AI 畫圖或整成 PDF 繪本。`
+          : `請用以上字詞為主，再額外加入少量簡單中文字，為 3 歲小朋友寫一個 4–5 頁圖文小短篇繪本（每頁一段約 40–60 字，香港自然中文書面語），並為每一頁附上對應嘅可愛水彩插畫描述，方便整成圖畫書。`;
+
+        return `我個 3 歲小朋友（乳名：${childName}）目前學識咗以下中文字詞（共 ${words.length} 個詞語，${uniqueChars.length} 個獨立中文字）：
+` +
+          `• 已熟讀：${masteredList.join('、') || '（暫無）'}
+` +
+          `• 練習中（希望喺故事入面重溫）：${learningList.join('、') || '（暫無）'}
+
+` +
+          styleInstruction;
+      }
+
+      function refreshExportAiTextarea() {
+        document.getElementById('export-ai-textarea').value = buildAiPromptText();
+      }
+
+      document.getElementById('open-export-ai-btn').addEventListener('click', () => {
+        refreshExportAiTextarea();
+        const m = document.getElementById('export-ai-prompt-modal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      });
+
+      document.getElementById('export-ai-close-btn').addEventListener('click', () => {
+        const m = document.getElementById('export-ai-prompt-modal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      });
+
+      document.getElementById('export-ai-scope').addEventListener('change', refreshExportAiTextarea);
+      document.getElementById('export-ai-style').addEventListener('change', refreshExportAiTextarea);
+
+      document.getElementById('export-ai-copy-btn').addEventListener('click', async () => {
+        const text = document.getElementById('export-ai-textarea').value;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            throw new Error('fallback');
+          }
+          showToast('已複製 AI 繪本指令同字詞名單！', 'success');
+        } catch (err) {
+          const ta = document.getElementById('export-ai-textarea');
+          ta.select();
+          try {
+            document.execCommand('copy');
+            showToast('已複製 AI 繪本指令同字詞名單！', 'success');
+          } catch (e2) {
+            showToast('請手動全選複製上面文字', 'warning');
+          }
+        }
+      });
+
+      document.getElementById('export-ai-txt-btn').addEventListener('click', () => {
+        const text = document.getElementById('export-ai-textarea').value;
+        const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `識字名單與AI繪本指令_${new Date().toISOString().slice(0, 10)}.txt`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('已下載文字檔！', 'success');
+      });
+
+      document.getElementById('export-ai-pdf-btn').addEventListener('click', () => {
+        const scope = document.getElementById('export-ai-scope').value;
+        const words = getWordsForExportScope(scope);
+        const childName = state.childName.trim() || '小寶';
+        const uniqueChars = getUniqueChineseChars(words);
+        const printArea = document.getElementById('print-storybook-area');
+
+        const catSections = CATEGORIES.map(cat => {
+          const items = words.filter(w => w.category === cat);
+          if (items.length === 0) return '';
+          return `
+            <div class="mb-4 break-inside-avoid">
+              <h3 class="text-sm font-bold text-amber-900 bg-amber-50 px-3 py-1.5 rounded-lg border border-amber-200 mb-2">${escapeHtml(cat)}（${items.length} 個）</h3>
+              <div class="flex flex-wrap gap-2">
+                ${items.map(w => `<span class="px-3 py-1 rounded-lg border text-base font-bold ${w.mastery === 'mastered' ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900'}">${escapeHtml(w.text)} <span class="text-[10px] font-normal">${w.mastery === 'mastered' ? '✓' : '練習中'}</span></span>`).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        printArea.innerHTML = `
+          <div class="p-6 bg-white">
+            <h1 class="text-2xl font-extrabold text-stone-900 mb-1">${escapeHtml(childName)} 的中文識字進度表</h1>
+            <p class="text-xs text-stone-500 mb-5">匯出日期：${new Date().toLocaleDateString('zh-HK')} · 共 ${words.length} 個字詞（${uniqueChars.length} 個獨立中文字）</p>
+            ${catSections || '<p class="text-sm text-stone-500">暫未有字詞記錄</p>'}
+            <div class="mt-6 pt-4 border-t border-stone-200">
+              <h3 class="text-xs font-bold text-stone-600 mb-1.5">附錄：AI 繪本生成指令參考</h3>
+              <pre class="whitespace-pre-wrap text-xs text-stone-700 bg-stone-50 p-3 rounded-xl border border-stone-200 leading-relaxed">${escapeHtml(buildAiPromptText())}</pre>
+            </div>
+          </div>
+        `;
+        showToast('正在開啟字詞清單 PDF 列印預覽', 'info');
+        setTimeout(() => window.print(), 250);
+      });
 
       // Initial render
       refreshAllViews();
