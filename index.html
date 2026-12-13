@@ -59,6 +59,10 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
+    .fc-kaiti-font {
+      font-family: "BiauKai", "DFKai-SB", "Kaiti TC", "STKaiti", "KaiTi", "標楷體", "華康標楷體", "Noto Serif TC", serif;
+      font-weight: 400;
+    }
     @media print {
       body {
         background: #FFFFFF !important;
@@ -140,10 +144,36 @@
             <option value="learning">練習中</option>
           </select>
         </div>
+        <div>
+          <label for="edit-word-collocs" class="block text-xs font-semibold text-stone-600 mb-1">自訂配詞（逗號或空格分隔，留空用預設）</label>
+          <input id="edit-word-collocs" type="text" placeholder="例如：私家車、消防車、坐車" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 bg-stone-50 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400" />
+        </div>
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button id="edit-modal-cancel-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-stone-600 bg-stone-100 hover:bg-stone-200 transition cursor-pointer">取消</button>
         <button id="edit-modal-save-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-amber-500 hover:bg-amber-600 transition cursor-pointer">儲存修改</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Collocations Modal -->
+  <div id="edit-colloc-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/45 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 border border-amber-100 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="edit-colloc-title" class="text-lg font-bold text-stone-800">編輯配詞</h3>
+        <button id="edit-colloc-close-btn" type="button" class="w-8 h-8 rounded-full text-stone-400 hover:bg-stone-100 flex items-center justify-center text-lg font-bold cursor-pointer">×</button>
+      </div>
+      <div class="space-y-2">
+        <label for="edit-colloc-input" class="block text-xs font-semibold text-stone-600">輸入配詞（可以用頓號、逗號或空格分隔）</label>
+        <textarea id="edit-colloc-input" rows="3" placeholder="例如：私家車、消防車、救護車、單車" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400"></textarea>
+        <p class="text-[11px] text-stone-400">修改後會即時套用到閃卡、全螢幕放大版及 PDF 匯出。</p>
+      </div>
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <button id="edit-colloc-reset-btn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold text-stone-600 bg-stone-100 hover:bg-stone-200 transition cursor-pointer">恢復預設</button>
+        <div class="flex gap-2">
+          <button id="edit-colloc-cancel-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-stone-600 bg-stone-100 hover:bg-stone-200 transition cursor-pointer">取消</button>
+          <button id="edit-colloc-save-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-amber-500 hover:bg-amber-600 transition cursor-pointer">儲存配詞</button>
+        </div>
       </div>
     </div>
   </div>
@@ -239,21 +269,27 @@
   </div>
 
   <!-- Fullscreen Flashcard Zoom Modal -->
-  <div id="fc-fullscreen-modal" class="fixed inset-0 z-50 hidden flex-col items-center justify-between bg-[#FFFBF2] p-6 select-none">
+  <div id="fc-fullscreen-modal" class="fixed inset-0 z-50 hidden flex-col items-center justify-between bg-[#FFFBF2] p-3 sm:p-5 select-none">
     <div class="w-full max-w-2xl flex items-center justify-between gap-2 flex-wrap">
       <div class="flex items-center gap-2">
         <span id="fc-fs-counter" class="text-sm font-bold text-stone-500">1 / 1</span>
         <button id="fc-fs-back-origin-btn" type="button" class="hidden px-3 py-1.5 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-800 text-xs sm:text-sm font-bold cursor-pointer">← 返回原字</button>
       </div>
       <div class="flex items-center gap-2">
-        <button id="fc-fs-speak-btn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-sm font-bold cursor-pointer">🔊 國語朗讀</button>
-        <button id="fc-fs-colloc-btn" type="button" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-sm font-bold cursor-pointer">📝 配詞</button>
+        <button id="fc-fs-speak-btn" type="button" class="px-3 sm:px-3.5 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs sm:text-sm font-bold cursor-pointer">🔊 國語朗讀</button>
+        <button id="fc-fs-radical-btn" type="button" class="px-3 sm:px-3.5 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-900 text-xs sm:text-sm font-bold cursor-pointer">🧩 顯示部首</button>
+        <button id="fc-fs-colloc-btn" type="button" class="px-3 sm:px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs sm:text-sm font-bold cursor-pointer">📝 配詞</button>
         <button id="fc-fs-close-btn" type="button" class="w-10 h-10 rounded-full bg-stone-200 hover:bg-stone-300 text-stone-700 text-xl font-bold flex items-center justify-center cursor-pointer">×</button>
       </div>
     </div>
     <div class="flex-1 flex flex-col items-center justify-center w-full text-center px-4">
-      <div id="fc-fs-word" class="text-[36vw] sm:text-[220px] font-extrabold text-stone-900 leading-none tracking-wider"></div>
-      <div id="fc-fs-colloc-box" class="hidden flex flex-wrap items-center justify-center gap-2.5 mt-7 max-w-xl"></div>
+      <div id="fc-fs-radical-info" class="hidden mb-3 flex flex-wrap items-center justify-center gap-2 px-3 py-2 rounded-2xl bg-white/90 border border-rose-200 shadow-xs max-w-2xl"></div>
+      <div id="fc-fs-word-tap-area" class="w-full max-w-2xl min-h-[180px] sm:min-h-[240px] flex flex-col items-center justify-center cursor-pointer rounded-3xl transition active:scale-[0.99]">
+        <div id="fc-fs-word" class="fc-kaiti-font text-[min(60vw,42vh)] sm:text-[min(46vw,48vh)] font-normal text-stone-900 leading-none tracking-wider transition-opacity duration-150"></div>
+        <p id="fc-fs-tap-hint" class="mt-3 text-xs font-medium text-stone-400">輕觸字詞可隱藏（再輕觸一下顯示）</p>
+      </div>
+      <div id="fc-fs-colloc-save-bar" class="hidden flex flex-wrap items-center justify-center gap-2 mt-4"></div>
+      <div id="fc-fs-colloc-box" class="hidden flex flex-wrap items-center justify-center gap-2.5 mt-5 max-w-xl"></div>
     </div>
     <div class="w-full max-w-md flex items-center justify-between gap-4">
       <button id="fc-fs-prev-btn" type="button" class="flex-1 py-3 rounded-2xl bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold text-base cursor-pointer">← 上一個</button>
@@ -891,6 +927,7 @@
       aiApiKey: '',
       aiAutoGen: true,
       flashcardDrafts: [],
+      customCollocations: {},
       storyHistory: [],
       currentStory: null,
       currentPageIdx: 0
@@ -909,10 +946,12 @@
           if (parsed && Array.isArray(parsed.words)) {
             state.childName = parsed.childName || '小寶';
             state.words = parsed.words;
+            if (parsed.customCollocations && typeof parsed.customCollocations === 'object') state.customCollocations = parsed.customCollocations;
             state.goalTarget = Number(parsed.goalTarget) || 50;
             state.aiApiKey = parsed.aiApiKey || '';
             state.aiAutoGen = parsed.aiAutoGen !== false;
             state.flashcardDrafts = Array.isArray(parsed.flashcardDrafts) ? parsed.flashcardDrafts : [];
+            state.customCollocations = (parsed.customCollocations && typeof parsed.customCollocations === 'object') ? parsed.customCollocations : {};
             state.storyHistory = Array.isArray(parsed.storyHistory) ? parsed.storyHistory : [];
             return;
           }
@@ -928,10 +967,12 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           childName: state.childName,
           words: state.words,
+          customCollocations: state.customCollocations,
           goalTarget: state.goalTarget,
           aiApiKey: state.aiApiKey,
           aiAutoGen: state.aiAutoGen,
           flashcardDrafts: state.flashcardDrafts,
+          customCollocations: state.customCollocations,
           storyHistory: state.storyHistory.slice(0, 15)
         }));
       } catch (e) {
@@ -1538,6 +1579,9 @@
     function getCollocationsForWord(text, category = '') {
       const clean = (text || '').trim();
       if (!clean) return [];
+      if (state.customCollocations && Array.isArray(state.customCollocations[clean]) && state.customCollocations[clean].length > 0) {
+        return state.customCollocations[clean];
+      }
       if (WORD_COLLOCATIONS[clean]) return WORD_COLLOCATIONS[clean];
 
       const results = [];
@@ -2791,6 +2835,8 @@
         document.getElementById('edit-word-text').value = wordItem.text;
         document.getElementById('edit-word-cat').value = wordItem.category;
         document.getElementById('edit-word-mastery').value = wordItem.mastery;
+        const existingCustom = state.customCollocations && state.customCollocations[wordItem.text];
+        document.getElementById('edit-word-collocs').value = Array.isArray(existingCustom) ? existingCustom.join('、') : '';
         const m = document.getElementById('edit-word-modal');
         m.classList.remove('hidden');
         m.classList.add('flex');
@@ -2815,6 +2861,16 @@
           item.text = newText;
           item.category = document.getElementById('edit-word-cat').value;
           item.mastery = document.getElementById('edit-word-mastery').value;
+          const rawCollocs = document.getElementById('edit-word-collocs').value
+            .split(/[\s,，、;；]+/)
+            .map(s => s.trim())
+            .filter(Boolean);
+          if (!state.customCollocations) state.customCollocations = {};
+          if (rawCollocs.length > 0) {
+            state.customCollocations[newText] = Array.from(new Set(rawCollocs));
+          } else {
+            delete state.customCollocations[newText];
+          }
           saveState();
           refreshAllViews();
           showToast(`已更新「${item.text}」（${item.category}）`, 'success');
@@ -3145,9 +3201,12 @@
             <div class="w-full flex items-center justify-between mb-1 pr-6">
               <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-stone-100 text-stone-600">${escapeHtml(item.category)}</span>
             </div>
-            <div class="fc-word-label my-3 text-4xl sm:text-5xl font-extrabold text-stone-800 tracking-wider cursor-pointer ${fcQuizMode ? 'opacity-15' : ''}">${escapeHtml(item.text)}</div>
+            <div class="fc-word-label fc-kaiti-font my-3 text-4xl sm:text-5xl font-normal text-stone-900 tracking-wider cursor-pointer ${fcQuizMode ? 'opacity-15' : ''}">${escapeHtml(item.text)}</div>
             <div class="fc-colloc-panel hidden w-full mb-2 px-2.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900">
-              ${getCollocationsForWord(item.text, item.category).map(c => `<button type="button" data-colloc-zoom="${escapeHtml(c)}" data-parent-idx="${idx}" title="點擊放大「${escapeHtml(c)}」" class="inline-block bg-white hover:bg-amber-100 active:scale-95 px-2.5 py-1 rounded-lg border border-amber-300/80 m-0.5 transition cursor-pointer">${escapeHtml(c)}</button>`).join('')}
+              <div class="flex flex-wrap items-center justify-center">
+                ${getCollocationsForWord(item.text, item.category).map(c => `<button type="button" data-colloc-zoom="${escapeHtml(c)}" data-parent-idx="${idx}" title="點擊放大「${escapeHtml(c)}」" class="inline-block bg-white hover:bg-amber-100 active:scale-95 px-2.5 py-1 rounded-lg border border-amber-300/80 m-0.5 transition cursor-pointer">${escapeHtml(c)}</button>`).join('')}
+              </div>
+              <button type="button" data-edit-colloc="${escapeHtml(item.text)}" data-edit-colloc-cat="${escapeHtml(item.category)}" class="mt-1.5 w-full py-1 rounded-lg bg-amber-100/80 hover:bg-amber-200 text-amber-900 text-[11px] font-semibold transition cursor-pointer">✏️ 編輯配詞</button>
             </div>
             <div class="flex items-center justify-center gap-1.5 w-full">
               <button type="button" data-fc-zoom="${idx}" title="全螢幕大字放大" class="flex-1 py-1.5 px-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold cursor-pointer">🔍 放大</button>
@@ -3158,24 +3217,209 @@
           `;
           grid.appendChild(card);
         });
+        // Pre-warm stroke cache for visible flashcards (first 24) so fullscreen calligraphy renders instantaneously
+        list.slice(0, 24).forEach(item => {
+          Array.from(item.text).forEach(ch => { fetchHanziStrokeData(ch); });
+        });
       };
 
+      const CHAR_RADICALS = {
+        // 人部・人物
+        '爸': '父部', '媽': '女部', '爺': '父部', '嫲': '女部', '公': '八部', '婆': '女部',
+        '哥': '口部', '姐': '女部', '弟': '弓部', '妹': '女部', '我': '戈部', '你': '亻（人部・單人旁）',
+        '他': '亻（人部・單人旁）', '她': '女部', '仔': '亻（人部・單人旁）', '們': '亻（人部・單人旁）',
+        '人': '人部（本身為部首）', '女': '女部（本身為部首）', '男': '田部', '老': '老部',
+        '師': '巾部', '同': '口部', '學': '子部', '朋': '月部', '友': '又部', '家': '宀（宀部・寶蓋頭）',
+        // 動物昆蟲
+        '貓': '犭（犬部・反犬旁）', '狗': '犭（犬部・反犬旁）', '魚': '魚部（本身為部首）',
+        '鳥': '鳥部（本身為部首）', '雀': '隹部', '兔': '儿部', '熊': '灬（火部・四點底）',
+        '牛': '牛部（本身為部首）', '羊': '羊部（本身為部首）', '豬': '豕部', '馬': '馬部（本身為部首）',
+        '雞': '隹部', '鴨': '鳥部', '龜': '龜部（本身為部首）', '象': '豕部', '獅': '犭（犬部・反犬旁）',
+        '虎': '虍（虍部・虎字頭）', '猴': '犭（犬部・反犬旁）', '蜂': '虫部', '蝶': '虫部',
+        '蟻': '虫部', '蟲': '虫部', '蛙': '虫部', '龍': '龍部（本身為部首）',
+        // 自然天氣
+        '日': '日部（本身為部首）', '月': '月部（本身為部首）', '星': '日部', '雲': '雨（雨部・雨字頭）',
+        '雨': '雨部（本身為部首）', '雪': '雨（雨部・雨字頭）', '風': '風部（本身為部首）',
+        '雷': '雨（雨部・雨字頭）', '電': '雨（雨部・雨字頭）', '虹': '虫部', '水': '水部（本身為部首）',
+        '火': '火部（本身為部首）', '山': '山部（本身為部首）', '石': '石部（本身為部首）',
+        '田': '田部（本身為部首）', '土': '土部（本身為部首）', '木': '木部（本身為部首）',
+        '花': '艹（艸部・草花頭）', '樹': '木（木部・木字旁）', '草': '艹（艸部・草花頭）',
+        '葉': '艹（艸部・草花頭）', '天': '大部', '地': '土（土部・提土旁）',
+        '海': '氵（水部・三點水）', '河': '氵（水部・三點水）', '湖': '氵（水部・三點水）',
+        '沙': '氵（水部・三點水）', '光': '儿部', '陽': '阝（阜部・左耳旁）', '春': '日部', '夏': '夊部', '秋': '禾部', '冬': '夂部',
+        // 身體部位
+        '手': '手部（本身為部首）', '腳': '月（肉部・肉月旁）', '頭': '頁部', '面': '面部（本身為部首）',
+        '臉': '月（肉部・肉月旁）', '眼': '目（目部・目字旁）', '耳': '耳部（本身為部首）',
+        '口': '口部（本身為部首）', '鼻': '鼻部（本身為部首）', '牙': '牙部（本身為部首）',
+        '心': '心部（本身為部首）', '身': '身部（本身為部首）',
+        // 食物水果
+        '蘋': '艹（艸部・草花頭）', '果': '木部', '香': '香部（本身為部首）', '蕉': '艹（艸部・草花頭）',
+        '橙': '木（木部・木字旁）', '西': '襾部', '瓜': '瓜部（本身為部首）', '提': '扌（手部・提手旁）',
+        '子': '子部（本身為部首）', '芒': '艹（艸部・草花頭）', '菠': '艹（艸部・草花頭）', '蘿': '艹（艸部・草花頭）',
+        '士': '士部（本身為部首）', '多': '夕部', '啤': '口部', '梨': '木部', '桃': '木（木部・木字旁）',
+        '飯': '飠（食部・食字旁）', '麵': '麥部', '包': '勹部', '餅': '飠（食部・食字旁）',
+        '蛋': '虫部', '糕': '米（米部・米字旁）', '糖': '米（米部・米字旁）', '奶': '女（女部・女字旁）',
+        '茶': '艹（艸部・草花頭）', '汁': '氵（水部・三點水）', '菜': '艹（艸部・草花頭）',
+        '肉': '肉部（本身為部首）', '湯': '氵（水部・三點水）',
+        // 交通與生活物件
+        '車': '車部（本身為部首）', '船': '舟（舟部・舟字旁）', '飛': '飛部（本身為部首）',
+        '機': '木（木部・木字旁）', '巴': '己部', '的': '白部', '港': '氵（水部・三點水）',
+        '鐵': '釒（金部・金字旁）', '單': '口部', '球': '王（玉部・王字旁）', '波': '氵（水部・三點水）',
+        '書': '曰部', '筆': '竹（竹部・竹字頭）', '紙': '糸（糸部・絞絲旁）', '袋': '衣部',
+        '鞋': '革（革部・革字旁）', '襪': '衤（衣部・衣字旁）', '衫': '衤（衣部・衣字旁）',
+        '帽': '巾部', '門': '門部（本身為部首）', '窗': '穴（穴部・穴寶蓋）',
+        '燈': '火（火部・火字旁）', '鐘': '釒（金部・金字旁）', '傘': '人部',
+        '校': '木（木部・木字旁）', '園': '囗（囗部・大口框）', '路': '足（足部・足字旁）', '橋': '木（木部・木字旁）',
+        // 動作形容
+        '吃': '口部', '食': '食部（本身為部首）', '喝': '口部', '飲': '飠（食部・食字旁）',
+        '笑': '竹（竹部・竹字頭）', '哭': '口部', '跑': '足（足部・足字旁）', '跳': '足（足部・足字旁）',
+        '行': '行部（本身為部首）', '走': '走部（本身為部首）', '游': '氵（水部・三點水）',
+        '坐': '土部', '企': '人部', '站': '立（立部・立字旁）', '睡': '目（目部・目字旁）',
+        '玩': '王（玉部・王字旁）', '看': '目部', '聽': '耳（耳部・耳字旁）', '講': '訁（言部・言字旁）',
+        '說': '訁（言部・言字旁）', '讀': '訁（言部・言字旁）', '寫': '宀（宀部・寶蓋頭）',
+        '畫': '田部', '唱': '口部', '拍': '扌（手部・提手旁）', '抱': '扌（手部・提手旁）',
+        '買': '貝部', '開': '門部', '關': '門部', '來': '人部', '去': '厶部',
+        '上': '一部', '下': '一部', '左': '工部', '右': '口部', '中': '丨部',
+        '大': '大部（本身為部首）', '小': '小部（本身為部首）', '高': '高部（本身為部首）',
+        '長': '長部（本身為部首）', '短': '矢部', '快': '忄（心部・豎心旁）', '慢': '忄（心部・豎心旁）',
+        '好': '女（女部・女字旁）', '新': '斤部', '甜': '甘部', '冷': '冫（冫部・兩點水）', '熱': '灬（火部・四點底）',
+        '愛': '心部', '樂': '木部', '開': '門部',
+        // 數字顏色
+        '一': '一部（本身為部首）', '二': '二部（本身為部首）', '三': '一部', '四': '囗部', '五': '二部',
+        '六': '八部', '七': '一部', '八': '八部（本身為部首）', '九': '乙部', '十': '十部（本身為部首）',
+        '百': '白部', '千': '十部',
+        '紅': '糸（糸部・絞絲旁）', '黃': '黃部（本身為部首）', '藍': '艹（艸部・草花頭）',
+        '綠': '糸（糸部・絞絲旁）', '白': '白部（本身為部首）', '黑': '黑部（本身為部首）',
+        '紫': '糸部', '粉': '米（米部・米字旁）', '金': '金部（本身為部首）', '銀': '釒（金部・金字旁）'
+      };
+
+      const hanziStrokeCache = {};
+      async function fetchHanziStrokeData(ch) {
+        if (hanziStrokeCache[ch] !== undefined) return hanziStrokeCache[ch];
+        try {
+          const res = await fetch(`https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0.1/${encodeURIComponent(ch)}.json`);
+          if (!res.ok) {
+            hanziStrokeCache[ch] = null;
+            return null;
+          }
+          const data = await res.json();
+          hanziStrokeCache[ch] = data;
+          return data;
+        } catch (e) {
+          hanziStrokeCache[ch] = null;
+          return null;
+        }
+      }
+
       let fcFsActiveText = '';
+      let fcFsRadicalMode = false;
+      let fcFsRadicalPalette = 'red'; // 'red' (珊瑚紅+深墨炭) or 'blue' (寶藍+深墨炭)
+      let fcFsRenderSeq = 0;
+      let fcFsWordHidden = false;
+
+      function applyFullscreenWordVisibility() {
+        const fsWordEl = document.getElementById('fc-fs-word');
+        const hintEl = document.getElementById('fc-fs-tap-hint');
+        if (fsWordEl) {
+          fsWordEl.classList.toggle('opacity-0', fcFsWordHidden);
+          fsWordEl.classList.toggle('opacity-100', !fcFsWordHidden);
+        }
+        if (hintEl) {
+          hintEl.textContent = fcFsWordHidden ? '已隱藏字詞，再輕觸一下顯示' : '輕觸字詞可隱藏（再輕觸一下顯示）';
+        }
+      }
+
+      document.getElementById('fc-fs-word-tap-area').addEventListener('click', () => {
+        fcFsWordHidden = !fcFsWordHidden;
+        applyFullscreenWordVisibility();
+      });
+
+      async function renderFullscreenRadicalView(displayText) {
+        const seq = ++fcFsRenderSeq;
+        const fsWordEl = document.getElementById('fc-fs-word');
+        const infoBox = document.getElementById('fc-fs-radical-info');
+        const radBtn = document.getElementById('fc-fs-radical-btn');
+        if (radBtn) {
+          radBtn.classList.toggle('bg-rose-500', fcFsRadicalMode);
+          radBtn.classList.toggle('text-white', fcFsRadicalMode);
+          radBtn.classList.toggle('bg-rose-100', !fcFsRadicalMode);
+          radBtn.classList.toggle('text-rose-900', !fcFsRadicalMode);
+        }
+
+        const radColor = fcFsRadicalPalette === 'blue' ? '#2563EB' : '#E11D48';
+        const baseColor = '#1C1917';
+        const chars = Array.from(displayText);
+
+        // Show text immediately while SVG stroke paths load
+        fsWordEl.textContent = displayText;
+
+        if (!fcFsRadicalMode) {
+          if (infoBox) infoBox.classList.add('hidden');
+        } else if (infoBox) {
+          const radDescriptions = chars.map(ch => {
+            const r = CHAR_RADICALS[ch] || '常用漢字';
+            return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-rose-50 border border-rose-200 text-xs sm:text-sm font-bold text-stone-800"><span style="color:${radColor}">${escapeHtml(ch)}</span>：${escapeHtml(r)}</span>`;
+          }).join('');
+          infoBox.innerHTML = `
+            ${radDescriptions}
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-stone-500 ml-1">
+              <span class="inline-block w-2.5 h-2.5 rounded-full" style="background:${radColor}"></span>部首
+              <span class="inline-block w-2.5 h-2.5 rounded-full ml-1" style="background:${baseColor}"></span>其他筆畫
+            </span>
+            <button type="button" id="fc-fs-palette-toggle" class="px-2 py-0.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-[11px] font-bold text-stone-700 cursor-pointer">🎨 轉${fcFsRadicalPalette === 'red' ? '藍墨' : '紅墨'}</button>
+          `;
+          infoBox.classList.remove('hidden');
+        }
+
+        // Always render using the crisp SVG calligraphy stroke paths (coloring radical strokes only when fcFsRadicalMode is on)
+        const strokeResults = await Promise.all(chars.map(ch => fetchHanziStrokeData(ch)));
+        if (seq !== fcFsRenderSeq) return;
+
+        const len = chars.length;
+        const sizeClass = len <= 1
+          ? 'w-[min(60vw,42vh)] h-[min(60vw,42vh)] sm:w-[min(45vw,48vh)] sm:h-[min(45vw,48vh)]'
+          : len === 2
+            ? 'w-[min(36vw,34vh)] h-[min(36vw,34vh)] sm:w-[min(30vw,36vh)] sm:h-[min(30vw,36vh)]'
+            : len === 3
+              ? 'w-[min(26vw,26vh)] h-[min(26vw,26vh)] sm:w-[min(23vw,29vh)] sm:h-[min(23vw,29vh)]'
+              : 'w-[min(20vw,21vh)] h-[min(20vw,21vh)] sm:w-[min(18vw,23vh)] sm:h-[min(18vw,23vh)]';
+
+        const svgHtml = chars.map((ch, idx) => {
+          const data = strokeResults[idx];
+          if (data && Array.isArray(data.strokes) && data.strokes.length > 0) {
+            const radSet = fcFsRadicalMode
+              ? new Set(Array.isArray(data.radStrokes) && data.radStrokes.length > 0
+                  ? data.radStrokes
+                  : (CHAR_RADICALS[ch] && CHAR_RADICALS[ch].includes('本身為部首') ? data.strokes.map((_, i) => i) : []))
+              : new Set();
+            const paths = data.strokes.map((d, sIdx) => {
+              const fill = radSet.has(sIdx) ? radColor : baseColor;
+              return `<path d="${d}" fill="${fill}"></path>`;
+            }).join('');
+            return `<svg viewBox="0 0 1024 1024" class="${sizeClass} shrink-0" aria-label="${escapeHtml(ch)}"><g transform="scale(1, -1) translate(0, -900)">${paths}</g></svg>`;
+          }
+          return `<span class="fc-kaiti-font font-normal leading-none" style="color:${baseColor}">${escapeHtml(ch)}</span>`;
+        }).join('');
+
+        fsWordEl.innerHTML = `<div class="flex items-center justify-center gap-1 sm:gap-3">${svgHtml}</div>`;
+      }
 
       function setFullscreenDisplayText(displayText, isCollocZoom = false) {
         fcFsActiveText = displayText;
         const fsWordEl = document.getElementById('fc-fs-word');
-        fsWordEl.textContent = displayText;
+        fcFsWordHidden = false;
         const len = Array.from(displayText).length;
         if (len <= 1) {
-          fsWordEl.className = 'text-[38vw] sm:text-[230px] font-extrabold text-stone-900 leading-none tracking-wider';
+          fsWordEl.className = 'fc-kaiti-font text-[min(60vw,42vh)] sm:text-[min(46vw,48vh)] font-normal text-stone-900 leading-none tracking-wide transition-opacity duration-150';
         } else if (len === 2) {
-          fsWordEl.className = 'text-[24vw] sm:text-[155px] font-extrabold text-stone-900 leading-none tracking-wider';
+          fsWordEl.className = 'fc-kaiti-font text-[min(36vw,34vh)] sm:text-[min(34vw,38vh)] font-normal text-stone-900 leading-none tracking-wide transition-opacity duration-150';
         } else if (len === 3) {
-          fsWordEl.className = 'text-[18vw] sm:text-[125px] font-extrabold text-stone-900 leading-none tracking-wider';
+          fsWordEl.className = 'fc-kaiti-font text-[min(26vw,28vh)] sm:text-[min(25vw,32vh)] font-normal text-stone-900 leading-none tracking-wide transition-opacity duration-150';
         } else {
-          fsWordEl.className = 'text-[14vw] sm:text-[96px] font-extrabold text-stone-900 leading-none tracking-wider';
+          fsWordEl.className = 'fc-kaiti-font text-[min(20vw,22vh)] sm:text-[min(20vw,26vh)] font-normal text-stone-900 leading-none tracking-wide transition-opacity duration-150';
         }
+        renderFullscreenRadicalView(displayText);
+        applyFullscreenWordVisibility();
         const backOriginBtn = document.getElementById('fc-fs-back-origin-btn');
         if (backOriginBtn) {
           backOriginBtn.classList.toggle('hidden', !isCollocZoom);
@@ -3187,7 +3431,57 @@
           btn.classList.toggle('bg-white', !active);
           btn.classList.toggle('border-amber-200', !active);
         });
+        renderFullscreenCollocSaveBar(displayText, isCollocZoom);
       }
+
+      function renderFullscreenCollocSaveBar(collocText, isCollocZoom) {
+        const bar = document.getElementById('fc-fs-colloc-save-bar');
+        if (!bar) return;
+        if (!isCollocZoom || !collocText) {
+          bar.classList.add('hidden');
+          bar.innerHTML = '';
+          return;
+        }
+        const existing = state.words.find(w => w.text === collocText);
+        const isMastered = existing && existing.mastery === 'mastered';
+        const isLearning = existing && existing.mastery === 'learning';
+        const statusText = existing
+          ? `<span class="text-xs font-bold ${isMastered ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : 'text-sky-700 bg-sky-50 border-sky-200'} px-2.5 py-1 rounded-full border">已喺識字庫：${isMastered ? '已熟讀' : '練習中'}</span>`
+          : '';
+        bar.innerHTML = `
+          ${statusText}
+          <button type="button" data-save-colloc-mastery="mastered" data-save-colloc-text="${escapeHtml(collocText)}" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${isMastered ? 'bg-emerald-600 text-white ring-2 ring-emerald-300' : 'bg-emerald-500 hover:bg-emerald-600 text-white'}">✓ ${existing ? '轉為已熟讀' : '加落字庫（已熟讀）'}</button>
+          <button type="button" data-save-colloc-mastery="learning" data-save-colloc-text="${escapeHtml(collocText)}" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${isLearning ? 'bg-sky-600 text-white ring-2 ring-sky-300' : 'bg-sky-500 hover:bg-sky-600 text-white'}">🌱 ${existing ? '轉為練習中' : '加落字庫（練習中）'}</button>
+        `;
+        bar.classList.remove('hidden');
+      }
+
+      document.getElementById('fc-fs-colloc-save-bar').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-save-colloc-mastery]');
+        if (!btn) return;
+        const collocText = btn.dataset.saveCollocText;
+        const mastery = btn.dataset.saveCollocMastery;
+        const parentItem = fcCurrentList[fcFsIdx];
+        const existing = state.words.find(w => w.text === collocText);
+        if (existing) {
+          existing.mastery = mastery;
+          showToast(`已將「${collocText}」更新為${mastery === 'mastered' ? '已熟讀' : '練習中'}！`, 'success');
+        } else {
+          const guessed = guessCategory(collocText);
+          const category = guessed !== '其他' ? guessed : (parentItem ? parentItem.category : '其他');
+          state.words.unshift({
+            id: 'w_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+            text: collocText,
+            category,
+            mastery,
+            createdAt: Date.now()
+          });
+          showToast(`已將配詞「${collocText}」加入識字庫（${mastery === 'mastered' ? '已熟讀' : '練習中'}）！`, 'success');
+        }
+        saveState();
+        refreshAllViews();
+        renderFullscreenCollocSaveBar(collocText, true);
+      });
 
       function openFullscreenFc(idx, initialColloc = null) {
         if (fcCurrentList.length === 0) return;
@@ -3197,7 +3491,7 @@
         const collocBox = document.getElementById('fc-fs-colloc-box');
         collocBox.innerHTML = getCollocationsForWord(item.text, item.category)
           .map(c => `<button type="button" data-fs-colloc-zoom="${escapeHtml(c)}" title="點擊放大「${escapeHtml(c)}」" class="inline-block bg-white hover:bg-amber-100 active:scale-95 px-4 py-2 rounded-2xl border-2 border-amber-200 shadow-xs text-lg sm:text-2xl font-extrabold text-amber-900 transition cursor-pointer">${escapeHtml(c)}</button>`)
-          .join('');
+          .join('') + `<button type="button" data-fs-edit-colloc="${escapeHtml(item.text)}" class="inline-block bg-amber-100 hover:bg-amber-200 px-3.5 py-2 rounded-2xl border-2 border-amber-300 text-sm sm:text-base font-bold text-amber-900 transition cursor-pointer">✏️ 編輯配詞</button>`;
         if (initialColloc) {
           collocBox.classList.remove('hidden');
           setFullscreenDisplayText(initialColloc, true);
@@ -3228,10 +3522,84 @@
         const target = fcFsActiveText || (item ? item.text : '');
         if (target) speakMandarin(target);
       });
+      document.getElementById('fc-fs-radical-btn').addEventListener('click', () => {
+        fcFsRadicalMode = !fcFsRadicalMode;
+        const item = fcCurrentList[fcFsIdx];
+        const target = fcFsActiveText || (item ? item.text : '');
+        if (target) renderFullscreenRadicalView(target);
+      });
+      document.getElementById('fc-fs-radical-info').addEventListener('click', (e) => {
+        if (e.target && e.target.id === 'fc-fs-palette-toggle') {
+          fcFsRadicalPalette = fcFsRadicalPalette === 'red' ? 'blue' : 'red';
+          const item = fcCurrentList[fcFsIdx];
+          const target = fcFsActiveText || (item ? item.text : '');
+          if (target) renderFullscreenRadicalView(target);
+        }
+      });
       document.getElementById('fc-fs-colloc-btn').addEventListener('click', () => {
         document.getElementById('fc-fs-colloc-box').classList.toggle('hidden');
       });
+      let editingCollocWord = '';
+      let editingCollocCat = '';
+      function openEditCollocModal(wordText, category = '') {
+        editingCollocWord = wordText;
+        editingCollocCat = category;
+        document.getElementById('edit-colloc-title').textContent = `編輯「${wordText}」嘅配詞`;
+        document.getElementById('edit-colloc-input').value = getCollocationsForWord(wordText, category).join('、');
+        const m = document.getElementById('edit-colloc-modal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+      function closeEditCollocModal() {
+        const m = document.getElementById('edit-colloc-modal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+      document.getElementById('edit-colloc-close-btn').addEventListener('click', closeEditCollocModal);
+      document.getElementById('edit-colloc-cancel-btn').addEventListener('click', closeEditCollocModal);
+      document.getElementById('edit-colloc-reset-btn').addEventListener('click', () => {
+        if (!editingCollocWord) return;
+        if (state.customCollocations) delete state.customCollocations[editingCollocWord];
+        saveState();
+        window.renderFlashcards();
+        const fsModal = document.getElementById('fc-fullscreen-modal');
+        if (!fsModal.classList.contains('hidden') && fcCurrentList[fcFsIdx] && fcCurrentList[fcFsIdx].text === editingCollocWord) {
+          openFullscreenFc(fcFsIdx);
+          document.getElementById('fc-fs-colloc-box').classList.remove('hidden');
+        }
+        closeEditCollocModal();
+        showToast(`已恢復「${editingCollocWord}」嘅預設配詞`, 'info');
+      });
+      document.getElementById('edit-colloc-save-btn').addEventListener('click', () => {
+        if (!editingCollocWord) return;
+        const list = document.getElementById('edit-colloc-input').value
+          .split(/[\s,，、;；]+/)
+          .map(s => s.trim())
+          .filter(Boolean);
+        if (list.length === 0) {
+          showToast('請至少輸入一個配詞，或者按「恢復預設」', 'warning');
+          return;
+        }
+        if (!state.customCollocations) state.customCollocations = {};
+        state.customCollocations[editingCollocWord] = Array.from(new Set(list));
+        saveState();
+        window.renderFlashcards();
+        const fsModal = document.getElementById('fc-fullscreen-modal');
+        if (!fsModal.classList.contains('hidden') && fcCurrentList[fcFsIdx] && fcCurrentList[fcFsIdx].text === editingCollocWord) {
+          openFullscreenFc(fcFsIdx);
+          document.getElementById('fc-fs-colloc-box').classList.remove('hidden');
+        }
+        closeEditCollocModal();
+        showToast(`已儲存「${editingCollocWord}」嘅自訂配詞！`, 'success');
+      });
+
       document.getElementById('fc-fs-colloc-box').addEventListener('click', (e) => {
+        const editBtn = e.target.closest('[data-fs-edit-colloc]');
+        if (editBtn) {
+          const item = fcCurrentList[fcFsIdx];
+          openEditCollocModal(editBtn.dataset.fsEditColloc, item ? item.category : '');
+          return;
+        }
         const btn = e.target.closest('[data-fs-colloc-zoom]');
         if (!btn) return;
         setFullscreenDisplayText(btn.dataset.fsCollocZoom, true);
@@ -3247,6 +3615,13 @@
       });
 
       document.getElementById('fc-grid').addEventListener('click', (e) => {
+        const editCollocBtn = e.target.closest('[data-edit-colloc]');
+        if (editCollocBtn) {
+          e.stopPropagation();
+          openEditCollocModal(editCollocBtn.dataset.editColloc, editCollocBtn.dataset.editCollocCat || '');
+          return;
+        }
+
         const collocZoomBtn = e.target.closest('[data-colloc-zoom]');
         if (collocZoomBtn) {
           e.stopPropagation();
