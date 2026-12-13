@@ -755,6 +755,7 @@
         <form id="fc-add-form" class="flex flex-col sm:flex-row gap-2.5 mb-4 pb-4 border-b border-stone-100">
           <input id="fc-word-input" type="text" placeholder="輸入想做圖卡嘅字詞（例如：蘋果、巴士、雨傘、太陽）" class="flex-1 px-3.5 py-2 rounded-xl border border-stone-200 bg-stone-50/50 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400" />
           <select id="fc-cat-select" class="px-3 py-2 rounded-xl border border-stone-200 bg-stone-50/50 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+            <option value="AUTO" selected>自動識別分類（批量推薦）</option>
             <option value="食物水果">食物水果</option>
             <option value="動物昆蟲">動物昆蟲</option>
             <option value="自然天氣">自然天氣</option>
@@ -2585,8 +2586,8 @@
       if (/爸爸|媽媽|爸|媽|我|你|他|她|哥|姐|弟|妹|婆|公|爺|嫲|叔|姨|伯|姑|舅|寶寶|朋友|老師|同學/.test(text)) return '人物稱謂';
       if (/貓|狗|魚|鳥|兔|鴨|熊|羊|牛|龜|豬|馬|雞|猴|象|獅|虎|蛙|蝶|蜂|蟻|龍|鵝|鼠|蟲|蛇|鹿/.test(text)) return '動物昆蟲';
       if (/日|月|星|雲|雨|雪|風|雷|電|虹|水|火|山|海|河|湖|花|樹|草|葉|天|地|石|沙|土|春|夏|秋|冬|早|晚/.test(text)) return '自然天氣';
-      if (/蘋果|香蕉|橙|西瓜|葡萄|梨|桃|莓|芒|果|飯|麵|包|餅|蛋糕|糖|雪糕|奶|茶|汁|蛋|菜|肉|湯|豆|瓜/.test(text)) return '食物水果';
-      if (/車|船|飛機|巴士|地鐵|火車|的士|單車|球|書|筆|紙|杯|碗|匙|筷|床|門|窗|屋|家|燈|鐘|傘|帽|鞋|衫|襪|手|腳|眼|耳|口|鼻|頭|牙|鏡|玩具|積木/.test(text)) return '日常物件';
+      if (/蘋果|香蕉|橙|西瓜|提子|葡萄|梨|桃|莓|芒|菠蘿|士多啤梨|檸檬|朱古力|果|飯|麵|包|餅|蛋糕|糖|雪糕|奶|茶|汁|蛋|菜|肉|湯|豆|瓜/.test(text)) return '食物水果';
+      if (/車|船|飛機|巴士|小巴|地鐵|港鐵|電車|火車|的士|單車|書包|電話|毛巾|球|書|筆|紙|杯|碗|匙|筷|床|門|窗|屋|家|燈|鐘|傘|帽|鞋|衫|襪|手|腳|眼|耳|口|鼻|頭|牙|鏡|玩具|積木/.test(text)) return '日常物件';
       if (/一|二|三|四|五|六|七|八|九|十|百|零|兩|紅|藍|黃|綠|紫|黑|白|粉|金|銀/.test(text)) return '數字顏色';
       if (/吃|食|喝|飲|跑|跳|走|行|飛|游|笑|哭|喊|睡|瞓|看|睇|聽|講|說|唱|畫|寫|讀|玩|抱|錫|愛|拍|洗|刷|開|關|大|小|高|矮|長|短|快|慢|好|壞|香|甜|酸|苦|辣|熱|冷|暖|凍|開心|快樂|靚|美|乖/.test(text)) return '動作形容';
       return '其他';
@@ -3327,10 +3328,11 @@
           const inKnown = state.words.some(w => w.text === text);
           const inDraft = state.flashcardDrafts.some(d => d.text === text);
           if (!inKnown && !inDraft) {
+            const resolvedCat = cat === 'AUTO' ? guessCategory(text) : cat;
             state.flashcardDrafts.unshift({
               id: 'fc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
               text,
-              category: cat,
+              category: resolvedCat,
               createdAt: Date.now()
             });
             added++;
