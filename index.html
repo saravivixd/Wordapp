@@ -476,12 +476,25 @@
               <option value="mastered">已熟讀</option>
               <option value="learning">練習中</option>
             </select>
+            <select id="word-group-mode-select" class="px-3 py-1.5 rounded-xl border border-amber-200 text-sm font-semibold bg-amber-50/70 text-amber-900 focus:outline-none focus:ring-2 focus:ring-amber-400">
+              <option value="category" selected>📂 按分類摺疊</option>
+              <option value="mastery">🌱 按熟讀程度</option>
+              <option value="flat">📋 全部平鋪</option>
+            </select>
           </div>
         </div>
 
-        <p class="text-xs text-stone-500 mb-3">提示：點擊字詞卡片可切換「已熟讀 / 練習中」狀態；按「✏️」可修改字詞同分類，按「×」可移除。</p>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div id="word-cat-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
+          <div id="word-collapse-controls" class="flex items-center gap-1.5 shrink-0">
+            <button id="word-expand-all-btn" type="button" class="px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-semibold text-stone-700 cursor-pointer">全部展開</button>
+            <button id="word-collapse-all-btn" type="button" class="px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-semibold text-stone-700 cursor-pointer">全部收合</button>
+          </div>
+        </div>
 
-        <div id="word-list-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5"></div>
+        <p class="text-xs text-stone-500 mb-3">提示：點擊分類標題可展開／收合；點擊字詞卡片可切換「已熟讀 / 練習中」，按「✏️」可修改字詞、分類或配詞。</p>
+
+        <div id="word-list-grid" class="space-y-3"></div>
 
         <div id="empty-words-state" class="hidden text-center py-10 text-stone-400">
           <i data-lucide="inbox" class="w-10 h-10 mx-auto mb-2 opacity-60"></i>
@@ -1058,10 +1071,70 @@
       document.getElementById('kpi-learning').textContent = learning;
     }
 
+    const CATEGORY_META = {
+      '人物稱謂': { icon: '👨‍👩‍👧', order: 1 },
+      '動物昆蟲': { icon: '🐾', order: 2 },
+      '自然天氣': { icon: '🌤️', order: 3 },
+      '食物水果': { icon: '🍎', order: 4 },
+      '日常物件': { icon: '🧸', order: 5 },
+      '動作形容': { icon: '🏃', order: 6 },
+      '數字顏色': { icon: '🔢', order: 7 },
+      '其他': { icon: '📌', order: 8 }
+    };
+    const wordGroupOpenState = {};
+
+    function createWordCardElement(w) {
+      const isMastered = w.mastery === 'mastered';
+      const card = document.createElement('div');
+      card.className = `group relative rounded-xl p-3 border transition cursor-pointer select-none ${
+        isMastered
+          ? 'bg-emerald-50/60 border-emerald-200 hover:border-emerald-300'
+          : 'bg-amber-50/70 border-amber-200 hover:border-amber-300'
+      }`;
+      card.dataset.wordId = w.id;
+      card.innerHTML = `
+        <div class="absolute top-1.5 right-1.5 flex items-center gap-0.5">
+          <button type="button" data-edit-id="${w.id}" aria-label="編輯 ${escapeHtml(w.text)}" class="edit-word-btn w-6 h-6 rounded-full text-stone-400 hover:text-amber-700 hover:bg-amber-100 flex items-center justify-center text-xs transition" title="編輯字詞或分類">✏️</button>
+          <button type="button" data-delete-id="${w.id}" aria-label="刪除 ${escapeHtml(w.text)}" class="delete-word-btn w-6 h-6 rounded-full text-stone-400 hover:text-rose-600 hover:bg-rose-100 flex items-center justify-center text-sm font-bold transition" title="移除">×</button>
+        </div>
+        <div class="text-xl font-extrabold text-stone-800 pr-12 truncate">${escapeHtml(w.text)}</div>
+        <div class="mt-2 flex items-center justify-between gap-1">
+          <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-white/90 text-stone-600 border border-stone-200/60 truncate">${escapeHtml(w.category)}</span>
+          <span class="text-[11px] font-bold ${isMastered ? 'text-emerald-700' : 'text-amber-700'} whitespace-nowrap">${isMastered ? '已熟讀' : '練習中'}</span>
+        </div>
+      `;
+      return card;
+    }
+
+    function renderWordCatPills(catFilter) {
+      const pillsEl = document.getElementById('word-cat-pills');
+      if (!pillsEl) return;
+      const counts = {};
+      state.words.forEach(w => { counts[w.category] = (counts[w.category] || 0) + 1; });
+      const cats = Object.keys(CATEGORY_META).filter(c => counts[c] > 0);
+      pillsEl.innerHTML = [
+        `<button type="button" data-cat-pill="ALL" class="px-2.5 py-1 rounded-full text-xs font-bold whitespace-nowrap transition cursor-pointer ${catFilter === 'ALL' ? 'bg-amber-500 text-white' : 'bg-stone-100 hover:bg-stone-200 text-stone-700'}">全部 (${state.words.length})</button>`,
+        ...cats.map(c => {
+          const meta = CATEGORY_META[c] || { icon: '📌' };
+          const active = catFilter === c;
+          return `<button type="button" data-cat-pill="${escapeHtml(c)}" class="px-2.5 py-1 rounded-full text-xs font-bold whitespace-nowrap transition cursor-pointer ${active ? 'bg-amber-500 text-white' : 'bg-stone-100 hover:bg-stone-200 text-stone-700'}">${meta.icon} ${escapeHtml(c)} (${counts[c]})</button>`;
+        })
+      ].join('');
+    }
+
     function renderWordList() {
       const searchVal = document.getElementById('search-word-input').value.trim();
       const catFilter = document.getElementById('filter-category-select').value;
       const masteryFilter = document.getElementById('filter-mastery-select').value;
+      const groupModeEl = document.getElementById('word-group-mode-select');
+      const groupMode = groupModeEl ? groupModeEl.value : 'category';
+
+      renderWordCatPills(catFilter);
+
+      const collapseControls = document.getElementById('word-collapse-controls');
+      if (collapseControls) {
+        collapseControls.classList.toggle('hidden', groupMode === 'flat');
+      }
 
       const filtered = state.words.filter(w => {
         const matchSearch = !searchVal || w.text.includes(searchVal);
@@ -1077,33 +1150,93 @@
       grid.innerHTML = '';
 
       if (filtered.length === 0) {
+        grid.className = '';
         emptyState.classList.remove('hidden');
         return;
       }
       emptyState.classList.add('hidden');
 
-      filtered.forEach(w => {
-        const isMastered = w.mastery === 'mastered';
-        const card = document.createElement('div');
-        card.className = `group relative rounded-xl p-3 border transition cursor-pointer select-none ${
-          isMastered
-            ? 'bg-emerald-50/60 border-emerald-200 hover:border-emerald-300'
-            : 'bg-amber-50/70 border-amber-200 hover:border-amber-300'
-        }`;
-        card.dataset.wordId = w.id;
+      if (groupMode === 'flat') {
+        grid.className = 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5';
+        filtered.forEach(w => grid.appendChild(createWordCardElement(w)));
+        return;
+      }
 
-        card.innerHTML = `
-          <div class="absolute top-1.5 right-1.5 flex items-center gap-0.5">
-            <button type="button" data-edit-id="${w.id}" aria-label="編輯 ${escapeHtml(w.text)}" class="edit-word-btn w-6 h-6 rounded-full text-stone-400 hover:text-amber-700 hover:bg-amber-100 flex items-center justify-center text-xs transition" title="編輯字詞或分類">✏️</button>
-            <button type="button" data-delete-id="${w.id}" aria-label="刪除 ${escapeHtml(w.text)}" class="delete-word-btn w-6 h-6 rounded-full text-stone-400 hover:text-rose-600 hover:bg-rose-100 flex items-center justify-center text-sm font-bold transition" title="移除">×</button>
-          </div>
-          <div class="text-xl font-extrabold text-stone-800 pr-12 truncate">${escapeHtml(w.text)}</div>
-          <div class="mt-2 flex items-center justify-between gap-1">
-            <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-white/90 text-stone-600 border border-stone-200/60 truncate">${escapeHtml(w.category)}</span>
-            <span class="text-[11px] font-bold ${isMastered ? 'text-emerald-700' : 'text-amber-700'} whitespace-nowrap">${isMastered ? '已熟讀' : '練習中'}</span>
-          </div>
+      grid.className = 'space-y-3';
+      const autoExpandAll = Boolean(searchVal) || catFilter !== 'ALL' || filtered.length <= 24;
+
+      if (groupMode === 'mastery') {
+        const groups = [
+          { key: 'm_learning', label: '🌱 練習中', items: filtered.filter(w => w.mastery === 'learning'), badgeCls: 'bg-amber-100 text-amber-800' },
+          { key: 'm_mastered', label: '✓ 已熟讀', items: filtered.filter(w => w.mastery === 'mastered'), badgeCls: 'bg-emerald-100 text-emerald-800' }
+        ].filter(g => g.items.length > 0);
+
+        groups.forEach((g, idx) => {
+          const isOpen = wordGroupOpenState[g.key] !== undefined ? wordGroupOpenState[g.key] : (idx === 0 || autoExpandAll);
+          const section = document.createElement('div');
+          section.className = 'rounded-2xl border border-stone-200/90 bg-stone-50/40 overflow-hidden';
+          section.innerHTML = `
+            <button type="button" data-toggle-group="${g.key}" class="w-full px-4 py-3 flex items-center justify-between gap-2 bg-white hover:bg-amber-50/50 transition cursor-pointer text-left">
+              <div class="flex items-center gap-2">
+                <span class="text-sm sm:text-base font-extrabold text-stone-800">${g.label}</span>
+                <span class="px-2 py-0.5 rounded-full text-xs font-bold ${g.badgeCls}">${g.items.length} 個</span>
+              </div>
+              <span class="text-xs font-bold text-stone-400">${isOpen ? '▾ 收合' : '▸ 展開'}</span>
+            </button>
+          `;
+          if (isOpen) {
+            const inner = document.createElement('div');
+            inner.className = 'p-3 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 border-t border-stone-100';
+            g.items.forEach(w => inner.appendChild(createWordCardElement(w)));
+            section.appendChild(inner);
+          }
+          grid.appendChild(section);
+        });
+        return;
+      }
+
+      // Default: 'category' collapsible folders
+      const catBuckets = {};
+      filtered.forEach(w => {
+        const c = w.category || '其他';
+        if (!catBuckets[c]) catBuckets[c] = [];
+        catBuckets[c].push(w);
+      });
+      const orderedCats = Object.keys(catBuckets).sort((a, b) => {
+        const oa = (CATEGORY_META[a] && CATEGORY_META[a].order) || 99;
+        const ob = (CATEGORY_META[b] && CATEGORY_META[b].order) || 99;
+        return oa - ob;
+      });
+
+      orderedCats.forEach((cat, idx) => {
+        const items = catBuckets[cat];
+        const meta = CATEGORY_META[cat] || { icon: '📌' };
+        const masteredCount = items.filter(w => w.mastery === 'mastered').length;
+        const learningCount = items.length - masteredCount;
+        const groupKey = `cat_${cat}`;
+        const isOpen = wordGroupOpenState[groupKey] !== undefined ? wordGroupOpenState[groupKey] : (autoExpandAll || idx === 0);
+
+        const section = document.createElement('div');
+        section.className = 'rounded-2xl border border-stone-200/90 bg-stone-50/40 overflow-hidden';
+        section.innerHTML = `
+          <button type="button" data-toggle-group="${escapeHtml(groupKey)}" class="w-full px-4 py-3 flex items-center justify-between gap-2 bg-white hover:bg-amber-50/50 transition cursor-pointer text-left">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-base">${meta.icon}</span>
+              <span class="text-sm sm:text-base font-extrabold text-stone-800">${escapeHtml(cat)}</span>
+              <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-stone-100 text-stone-700">${items.length} 個</span>
+              <span class="text-[11px] font-semibold text-emerald-700">✓ ${masteredCount} 已熟讀</span>
+              ${learningCount > 0 ? `<span class="text-[11px] font-semibold text-amber-700">· 🌱 ${learningCount} 練習中</span>` : ''}
+            </div>
+            <span class="text-xs font-bold text-stone-400 shrink-0">${isOpen ? '▾ 收合' : '▸ 展開'}</span>
+          </button>
         `;
-        grid.appendChild(card);
+        if (isOpen) {
+          const inner = document.createElement('div');
+          inner.className = 'p-3 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 border-t border-stone-100';
+          items.forEach(w => inner.appendChild(createWordCardElement(w)));
+          section.appendChild(inner);
+        }
+        grid.appendChild(section);
       });
     }
 
@@ -2828,6 +2961,25 @@
       document.getElementById('search-word-input').addEventListener('input', renderWordList);
       document.getElementById('filter-category-select').addEventListener('change', renderWordList);
       document.getElementById('filter-mastery-select').addEventListener('change', renderWordList);
+      document.getElementById('word-group-mode-select').addEventListener('change', renderWordList);
+      document.getElementById('word-cat-pills').addEventListener('click', (e) => {
+        const pill = e.target.closest('[data-cat-pill]');
+        if (!pill) return;
+        document.getElementById('filter-category-select').value = pill.dataset.catPill;
+        renderWordList();
+      });
+      document.getElementById('word-expand-all-btn').addEventListener('click', () => {
+        Object.keys(CATEGORY_META).forEach(c => { wordGroupOpenState[`cat_${c}`] = true; });
+        wordGroupOpenState['m_learning'] = true;
+        wordGroupOpenState['m_mastered'] = true;
+        renderWordList();
+      });
+      document.getElementById('word-collapse-all-btn').addEventListener('click', () => {
+        Object.keys(CATEGORY_META).forEach(c => { wordGroupOpenState[`cat_${c}`] = false; });
+        wordGroupOpenState['m_learning'] = false;
+        wordGroupOpenState['m_mastered'] = false;
+        renderWordList();
+      });
 
       let editingWordId = null;
       function openEditWordModal(wordItem) {
@@ -2878,8 +3030,16 @@
         closeEditWordModal();
       });
 
-      // Word grid delegation (edit, delete, or toggle mastery)
+      // Word grid delegation (group toggle, edit, delete, or toggle mastery)
       document.getElementById('word-list-grid').addEventListener('click', (e) => {
+        const toggleBtn = e.target.closest('[data-toggle-group]');
+        if (toggleBtn) {
+          const key = toggleBtn.dataset.toggleGroup;
+          const currentlyOpen = toggleBtn.textContent.includes('收合');
+          wordGroupOpenState[key] = !currentlyOpen;
+          renderWordList();
+          return;
+        }
         const editBtn = e.target.closest('.edit-word-btn');
         if (editBtn) {
           e.stopPropagation();
